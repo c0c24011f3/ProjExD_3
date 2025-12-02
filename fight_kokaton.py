@@ -180,6 +180,7 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
+                # 【変更2】スペースキー押下でBeamインスタンス生成しリストに追加
                 beams.append(Beam(bird))            
         
         screen.blit(bg_img, [0, 0])
