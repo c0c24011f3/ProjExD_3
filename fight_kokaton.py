@@ -200,7 +200,7 @@ def main():
     
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = [] 
-    explosions = [] # 【追加】Explosionインスタンス用リスト
+    explosions = [] 
 
     clock = pg.time.Clock()
     tmr = 0
@@ -213,11 +213,19 @@ def main():
         
         screen.blit(bg_img, [0, 0])
         
+        # 【追加】こうかとんと爆弾の衝突判定
+        for bomb in bombs:
+            if bird.rct.colliderect(bomb.rct):
+                bird.change_img(8, screen)
+                pg.display.update()
+                time.sleep(1)
+                return
+
         for i, bomb in enumerate(bombs):
             for j, beam in enumerate(beams):
                 if beam is not None:
                     if beam.rct.colliderect(bomb.rct):
-                        # 【追加】爆発エフェクト生成
+                        # 爆発エフェクト生成
                         explosions.append(Explosion(bomb))
                         
                         beams[j] = None
@@ -229,7 +237,6 @@ def main():
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
         
-        # 【追加】lifeが0より大きいExplosionインスタンスだけのリストにする
         explosions = [ex for ex in explosions if ex.life > 0]
 
         key_lst = pg.key.get_pressed()
@@ -241,7 +248,6 @@ def main():
         for bomb in bombs:
             bomb.update(screen)
         
-        # 【追加】爆発エフェクトの描画
         for explosion in explosions:
             explosion.update(screen)
             
