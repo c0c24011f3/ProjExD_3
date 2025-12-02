@@ -243,8 +243,8 @@ def main():
                         score.score += 1
                         pg.display.update()
 
-        bombs = [bomb for bomb in bombs if bomb is not None]
-        beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
+        bombs = [bomb for bomb in bombs if bomb is not None] # bombを残す処理である
+        beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]# 画面内に存在する有効な beam を残す
         
         explosions = [ex for ex in explosions if ex.life > 0]
 
