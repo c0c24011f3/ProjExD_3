@@ -163,15 +163,44 @@ class Score:
         screen.blit(self.img, self.rct)
 
 
+class Explosion:
+    """
+    爆発演出に関するクラス
+    """
+    def __init__(self, bomb: "Bomb"):
+        """
+        爆弾が爆発するエフェクトを生成する
+        引数 bomb：爆発する爆弾
+        """
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img, True, True)]
+        self.img = self.imgs[0]
+        self.rct = self.img.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 50
+
+    def update(self, screen: pg.Surface):
+        """
+        爆発時間を1減算した爆発経過時間_lifeに応じて爆発画像を切り替えることで
+        爆発エフェクトを表現する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        # 10フレームごとに画像を切り替える（目がチカチカしない工夫）
+        self.img = self.imgs[self.life // 10 % 2]
+        screen.blit(self.img, self.rct)
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
-    score = Score()  # 【追加】Scoreインスタンス生成
+    score = Score()
     
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = [] 
+    explosions = [] 
 
     clock = pg.time.Clock()
     tmr = 0
@@ -185,18 +214,31 @@ def main():
         
         screen.blit(bg_img, [0, 0])
         
+        # 【追加】こうかとんと爆弾の衝突判定
+        for bomb in bombs:
+            if bird.rct.colliderect(bomb.rct):
+                bird.change_img(8, screen)
+                pg.display.update()
+                time.sleep(1)
+                return
+
         for i, bomb in enumerate(bombs):
             for j, beam in enumerate(beams):
                 if beam is not None:
                     if beam.rct.colliderect(bomb.rct):
+                        # 爆発エフェクト生成
+                        explosions.append(Explosion(bomb))
+                        
                         beams[j] = None
                         bombs[i] = None
                         bird.change_img(6, screen)
-                        score.score += 1  # 【追加】スコアアップ
+                        score.score += 1
                         pg.display.update()
 
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True, True)]
+        
+        explosions = [ex for ex in explosions if ex.life > 0]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -206,8 +248,11 @@ def main():
         
         for bomb in bombs:
             bomb.update(screen)
+        
+        for explosion in explosions:
+            explosion.update(screen)
             
-        score.update(screen)  # 【追加】スコア描画
+        score.update(screen)
 
         pg.display.update()
         tmr += 1
